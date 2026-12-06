@@ -68,7 +68,7 @@ define run-tests
 done; exit $$fail
 endef
 
-.PHONY: all simulate riscv-tests priv-tests sd-tests boot-tests smoke-tests cache-configs lint dasm dtb clean
+.PHONY: all simulate riscv-tests priv-tests sd-tests boot-tests smoke-tests cache-configs lint dasm dtb nommu linux clean
 # Keep intermediate .elf files for `make dasm` and the tohost lookup.
 .SECONDARY:
 
@@ -130,6 +130,49 @@ dtb: $(DTB)
 $(DTB): boot/risc-v-sv.dts
 	@mkdir -p $(@D)
 	dtc -I dts -O dtb -o $@ $<
+
+# NOMMU Linux (TODO step 4): Buildroot builds the kernel and the initramfs
+# userspace into $(NOMMU_OUT). The external tree is nommu/; Buildroot is pinned
+# to BUILDROOT_REV and cloned into $(NOMMU_BR). Not part of `all`: the first
+# build takes hours.
+BUILDROOT_REV := cdd3776b4ea728fdda5fcde708e25d0a092e6864
+NOMMU_BR      := $(BUILD)/nommu/buildroot
+NOMMU_OUT     := $(abspath $(BUILD)/nommu/out)
+NOMMU_EXT     := $(abspath nommu)
+
+nommu: $(NOMMU_BR)/Makefile
+	$(MAKE) -C $(NOMMU_BR) O=$(NOMMU_OUT) BR2_EXTERNAL=$(NOMMU_EXT) risc_v_sv_defconfig
+	$(MAKE) -C $(NOMMU_BR) O=$(NOMMU_OUT) BR2_EXTERNAL=$(NOMMU_EXT)
+
+$(NOMMU_BR)/Makefile:
+	git init -q $(NOMMU_BR)
+	git -C $(NOMMU_BR) fetch -q --depth 1 https://github.com/buildroot/buildroot.git $(BUILDROOT_REV)
+	git -C $(NOMMU_BR) checkout -q FETCH_HEAD
+
+# Linux (TODO step 4): the Buildroot Image inside the boot image, run in
+# simulation with the UART on stdout. Nothing writes tohost, so the run ends
+# at +max_cycles (a timeout, which is expected); the log must show LINUX_PROMPT.
+LINUX_DIR    := $(BUILD)/linux
+LINUX_IMAGE  := $(NOMMU_OUT)/images/Image
+LINUX_ELF    := $(LINUX_DIR)/boot.elf
+LINUX_LOG    := $(LINUX_DIR)/boot.log
+LINUX_CYCLES ?= 400000000
+LINUX_PROMPT ?= login:
+
+linux: $(SIM) $(LINUX_ELF:.elf=.bin)
+	@$(SIM) +bin=$(LINUX_ELF:.elf=.bin) +tohost=$(call sym,$(LINUX_ELF),tohost) \
+	  +max_cycles=$(LINUX_CYCLES) > $(LINUX_LOG) 2>&1; \
+	if grep -q '$(LINUX_PROMPT)' $(LINUX_LOG); \
+	then echo "PASS  linux ($(LINUX_PROMPT))"; \
+	else echo "FAIL  linux  ($(LINUX_LOG))"; exit 1; fi
+
+$(LINUX_ELF): boot/boot.S boot/image.S boot/boot.ld $(DTB) $(LINUX_IMAGE)
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS_BARE) -T boot/boot.ld -DDTB_FILE='"$(DTB)"' -DKERNEL_FILE='"$(LINUX_IMAGE)"' \
+	  -o $@ boot/boot.S boot/image.S
+
+$(LINUX_IMAGE):
+	$(error $@ is missing; run: make nommu)
 
 clean:
 	rm -rf $(BUILD) obj_dir

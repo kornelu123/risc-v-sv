@@ -108,7 +108,8 @@ Every step ends with a test that must pass in `make` and CI.
       kernel at 0x8040_0000 (4 MB-aligned) with `a0` = hart id and `a1` = DTB
       address (0x8010_0000); both are linked into the image. Acceptance:
       `make boot-tests`, where `test/boot/kernel.S` stands in for the kernel and
-      checks `a0`, `a1`, and the FDT magic. The real Linux Image replaces it in step 4.
+      checks `a0`, `a1`, and the FDT magic. `boot/image.S` wraps the Buildroot
+      Image for `make linux` (step 4).
 - [x] Bare-metal smoke test (`test/smoke/smoke.c`): C program printing over the UART
       and taking three machine timer interrupts. Acceptance: `make smoke-tests`.
 
