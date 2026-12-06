@@ -24,7 +24,7 @@ module sd_spi #(
   parameter int CMD0_TRIES       = 16,
   parameter int READ_TIMEOUT_MS  = 100,
   parameter int WRITE_TIMEOUT_MS = 500,
-  parameter int MIN_BLOCKS       = 0      // smaller cards fail initialisation
+  parameter int MIN_BLOCKS       = 1      // smaller cards fail initialisation
 ) (
   input  logic        clk,
   input  logic        rst_n,
