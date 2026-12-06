@@ -154,6 +154,8 @@ evictions). Cache-specific tests: `test/isa/cache.S` and
     make boot-tests    # boot stub -> stand-in kernel: a0, a1 and the DTB (test/boot/kernel.S)
     make smoke-tests   # bare-metal C program: UART output and three timer interrupts (test/smoke/smoke.c)
     make dtb           # device tree blob (build/boot/risc-v-sv.dtb)
+    make nommu         # NOMMU Linux + initramfs with Buildroot (hours; not in `make` or CI)
+    make linux         # boot it, log in and run a command (test/linux/shell.in; slow)
     make               # simulate + riscv-tests + priv-tests + sd-tests + boot-tests + smoke-tests + cache-configs + dtb
     make cache-configs # both suites again with other cache shapes
     make lint

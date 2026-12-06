@@ -120,10 +120,11 @@ Every step ends with a test that must pass in `make` and CI.
 
 ## 4. Milestone: NOMMU Linux
 
-- [ ] Kernel config: `CONFIG_NONPORTABLE=y`, `CONFIG_ARCH_RV32I=y`,
+- [x] Kernel config: `CONFIG_NONPORTABLE=y`, `CONFIG_ARCH_RV32I=y`,
       `CONFIG_MMU=n`, `CONFIG_RISCV_M_MODE=y`, no FPU, no C if not implemented.
-- [ ] Buildroot `rv32ima` NOMMU userspace (see mini-rv32ima's
-      `configs/buildroot_config`); initramfs built into the kernel.
+      Linux 6.18.7, `nommu_virt_defconfig` + `nommu/board/risc-v-sv/linux.fragment`.
+- [x] Buildroot `rv32ima` NOMMU userspace (uClibc, BusyBox); initramfs built
+      into the kernel. `make nommu` (`nommu/`, Buildroot pinned).
 - [ ] Boot to a shell in simulation. Expect slow Verilator runs; add a
       `+max_cycles` large enough and a UART-only (no trace) mode.
 - [ ] Linux and the persistent memory: the kernel sees 256 MB of ordinary

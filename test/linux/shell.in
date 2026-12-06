@@ -1,0 +1,6 @@
+?login: 
+root
+?# 
+echo rv-sv-$((6*7))
+?rv-sv-42
+!

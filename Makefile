@@ -153,20 +153,20 @@ $(NOMMU_BR)/Makefile:
 	git -C $(NOMMU_BR) checkout -q FETCH_HEAD
 
 # Linux (TODO step 4): the Buildroot Image inside the boot image, run in
-# simulation with the UART on stdout. Nothing writes tohost, so the run ends
-# at +max_cycles (a timeout, which is expected); the log must show LINUX_PROMPT.
+# simulation with the UART on stdout. test/linux/shell.in (+uart_in) waits for
+# the login prompt, logs in as root and runs a command; its `!` ends the run as
+# PASS. LINUX_CYCLES only bounds a run that does not get there.
 LINUX_DIR    := $(BUILD)/linux
 LINUX_IMAGE  := $(NOMMU_OUT)/images/Image
 LINUX_ELF    := $(LINUX_DIR)/boot.elf
 LINUX_LOG    := $(LINUX_DIR)/boot.log
-LINUX_CYCLES ?= 400000000
-LINUX_PROMPT ?= login:
+LINUX_SCRIPT ?= test/linux/shell.in
+LINUX_CYCLES ?= 4000000000
 
-linux: $(SIM) $(LINUX_ELF:.elf=.bin)
-	@$(SIM) +bin=$(LINUX_ELF:.elf=.bin) +tohost=$(call sym,$(LINUX_ELF),tohost) \
-	  +max_cycles=$(LINUX_CYCLES) > $(LINUX_LOG) 2>&1; \
-	if grep -q '$(LINUX_PROMPT)' $(LINUX_LOG); \
-	then echo "PASS  linux ($(LINUX_PROMPT))"; \
+linux: $(SIM) $(LINUX_ELF:.elf=.bin) $(LINUX_SCRIPT)
+	@if $(SIM) +bin=$(LINUX_ELF:.elf=.bin) +tohost=$(call sym,$(LINUX_ELF),tohost) \
+	  +uart_in=$(LINUX_SCRIPT) +max_cycles=$(LINUX_CYCLES) > $(LINUX_LOG) 2>&1; \
+	then echo "PASS  linux ($(LINUX_SCRIPT))"; \
 	else echo "FAIL  linux  ($(LINUX_LOG))"; exit 1; fi
 
 $(LINUX_ELF): boot/boot.S boot/image.S boot/boot.ld $(DTB) $(LINUX_IMAGE)
