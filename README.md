@@ -40,7 +40,7 @@ cached in the SDRAM by `rtl/sd_mem.sv`. Memory map (`rtl/memmap.sv`):
 |---|---|
 | `0x1000_1000`–`0x1000_1FFF` | memory controller registers (uncached; aligned loads/stores, no atomics) |
 | `0x0200_0000`–`0x0200_FFFF` | CLINT (`rtl/clint.sv`): msip at `0x0000`, mtimecmp at `0x4000`, mtime at `0xBFF8`; each 64-bit value is a low and a high word (uncached) |
-| `0x1000_0000`–`0x1000_00FF` | UART (`rtl/uart.sv`): ns16550a register subset, transmit only; the testbench prints each byte sent (uncached) |
+| `0x1000_0000`–`0x1000_00FF` | UART (`rtl/uart.sv`): ns16550a register subset with a 16-byte receive FIFO, no interrupt output yet (Linux polls IIR); the testbench prints each byte sent and types `+uart_in` scripts (uncached) |
 | `0x8000_0000`–`0x8FFF_FFFF` | main memory: 256 MB, stored on the SD card. Programs are linked here (`test/link.ld`) and reset starts here |
 | everything else | nothing. Loads, stores and fetches there are access faults (fetches from the device windows too) |
 
@@ -162,7 +162,9 @@ evictions). Cache-specific tests: `test/isa/cache.S` and
 
 Testbench plusargs: `+bin=<file>`, `+tohost=<hex address>`, `+irq=<hex address>`,
 `+sd_image=<file>`, `+max_cycles=<n>` (default 4000000, counted from reset),
-`+trace`.
+`+trace`, `+uart_in=<file>` (a script typed into the UART: `?text` waits for
+output ending in text, `!` ends the run as PASS, other lines are typed with a
+newline; a test's `<source>.in` is passed automatically, e.g. `test/priv/uart.in`).
 
 ## ULX3S drivers
 

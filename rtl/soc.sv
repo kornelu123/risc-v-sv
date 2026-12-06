@@ -44,7 +44,10 @@ module soc import memmap::*; #(
   input  logic        sd_miso,
 
   output logic        uart_tx_valid,   // a byte the program sent to the UART
-  output logic [7:0]  uart_tx_data
+  output logic [7:0]  uart_tx_data,
+  input  logic        uart_rx_valid,   // a byte for the program, taken when
+  input  logic [7:0]  uart_rx_data,    // uart_rx_ready (rtl/uart.sv)
+  output logic        uart_rx_ready
 );
   logic        req_valid, req_ready, req_we, wr_ready, rsp_valid;
   logic [29:0] req_addr;
@@ -128,7 +131,8 @@ module soc import memmap::*; #(
   uart uart0(
     .clk, .rst_n,
     .sel(uart_sel), .we(dev_we), .addr(dev_addr[5:0]), .wdata(dev_wdata), .wstrb(dev_wstrb),
-    .rdata(uart_rdata), .tx_valid(uart_tx_valid), .tx_data(uart_tx_data));
+    .rdata(uart_rdata), .tx_valid(uart_tx_valid), .tx_data(uart_tx_data),
+    .rx_valid(uart_rx_valid), .rx_data(uart_rx_data), .rx_ready(uart_rx_ready));
 
   sdram #(.CLK_MHZ(CLK_MHZ), .CAS_LATENCY(CAS_LATENCY), .ROW_BITS(ROW_BITS),
           .COL_BITS(COL_BITS), .MAX_BURST(8)) ram(

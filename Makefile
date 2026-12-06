@@ -52,10 +52,13 @@ OWN_PRIV_TESTS := $(basename $(wildcard test/priv/*.S))
 # Address of symbol $(2) in ELF $(1), empty if it is not defined.
 sym = $$($(NM) $(1) | awk '$$3 == "$(2)" { print $$1 }')
 
-# Testbench arguments for ELF $(1): the image, the `tohost` word, and the
-# optional `irq_lines` word that drives the external interrupt input.
+# Testbench arguments for ELF $(1): the image, the `tohost` word, the
+# optional `irq_lines` word that drives the external interrupt input, and the
+# optional UART input script: <source>.in next to the test's source, e.g.
+# test/priv/uart.in for $(BUILD)/test/priv/uart.elf.
 sim-args = +bin=$(1:.elf=.bin) +tohost=$(call sym,$(1),tohost) \
-           $$(a=$(call sym,$(1),irq_lines); [ -n "$$a" ] && echo +irq=$$a)
+           $$(a=$(call sym,$(1),irq_lines); [ -n "$$a" ] && echo +irq=$$a) \
+           $$(f=$(1); f=$${f\#$(BUILD)/}; f=$${f%.elf}.in; [ -f "$$f" ] && echo +uart_in=$$f)
 
 # $(call run-tests,<tests>): run $(BUILD)/<test>.bin for each test; one
 # PASS/FAIL line per test, log in $(BUILD)/<test>.log, nonzero exit if any

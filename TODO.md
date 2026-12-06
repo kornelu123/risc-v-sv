@@ -98,9 +98,14 @@ Every step ends with a test that must pass in `make` and CI.
       only guards against core bugs. Acceptance: `make priv-tests`, `make sd-tests`.
 - [x] **CLINT**: `mtime`, `mtimecmp`, `msip` (machine timer/software
       interrupts). Acceptance: `test/priv/clint.S`, `test/priv/interrupts.S`.
-- [x] **UART**: ns16550a-compatible subset (THR/RBR/IER/IIR/LCR/MCR/LSR/MSR/SCR,
-      DLAB divisor latch) for the console; the testbench prints transmitted
-      characters. Acceptance: `test/priv/uart.S`.
+- [x] **UART**: ns16550a-compatible subset (THR/RBR/IER/IIR/FCR/LCR/MCR/LSR/
+      MSR/SCR, DLAB divisor latch) for the console, with a 16-byte receive
+      FIFO. IIR reports received data and an empty transmitter even without an
+      interrupt line, as Linux's polling needs. The testbench prints
+      transmitted characters and types `+uart_in` scripts.
+      Acceptance: `test/priv/uart.S` with `test/priv/uart.in`.
+- [ ] UART on the board: serial TX/RX at a real baud rate (the divisor) to the
+      ULX3S's FT231X (US1). The SoC UART moves whole bytes, instantly.
 - [x] **Device tree** (`boot/risc-v-sv.dts`, `make dtb`): CPU (`riscv,isa-base`,
       `riscv,isa-extensions`), memory, CLINT, UART, `chosen/stdout-path`.
       Acceptance: `make dtb` compiles it with no warnings.
