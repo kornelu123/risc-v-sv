@@ -1,5 +1,9 @@
 /dts-v1/;
 
+// The boot stub and tohost (boot/boot.ld) share the first page of memory; the
+// kernel must not allocate it. The DTB and the kernel reserve themselves.
+/memreserve/ 0x80000000 0x1000;
+
 // The SoC as built (README "System"): one RV32IMA hart at 50 MHz, 256 MB of
 // main memory, the CLINT and the ns16550a-compatible UART. No PLIC yet: the
 // UART raises no interrupt.

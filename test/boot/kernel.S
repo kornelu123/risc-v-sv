@@ -1,13 +1,12 @@
-# Stands in for the kernel Image until there is a Linux build. The stub
-# (boot/boot.S) enters here with a0 = hart id and a1 = the DTB address. Checks
-# both (the blob must start with the FDT magic), prints "OK" on the UART, and
-# writes tohost: 1 = pass, otherwise (test number << 1) | 1.
+# Stands in for the kernel Image until there is a Linux build (boot/image.S).
+# The stub (boot/boot.S) enters the first byte here, at kernel_entry, with
+# a0 = hart id and a1 = the DTB address. Checks both (the blob must start with
+# the FDT magic), prints "OK" on the UART, and writes tohost: 1 = pass,
+# otherwise (test number << 1) | 1.
 
   .equ UART, 0x10000000
 
   .section .text
-  .globl kernel_entry
-kernel_entry:
   la    t0, dtb
   li    t3, 3              # test 1 failure code
   bnez  a0, fail           # hart 0
@@ -31,9 +30,3 @@ fail:
   sw    t3, 0(t0)
 1:
   j     1b
-
-  .section .tohost, "aw", @progbits
-  .align 6
-  .globl tohost
-tohost:
-  .word 0
