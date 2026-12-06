@@ -1,0 +1,2 @@
+name: RISC_V_SV
+desc: NOMMU Linux and initramfs for the risc-v-sv SoC (rv32ima, M-mode)
